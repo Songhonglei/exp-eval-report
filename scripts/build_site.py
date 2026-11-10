@@ -4,13 +4,15 @@ from html import escape
 from urllib.parse import urlsplit
 import hashlib
 import json
+import os
 import posixpath
 import re
 
 import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'https://songhonglei.github.io/exp-eval-report'
+# 站点基址可由构建环境覆盖；默认值保持 GitHub Pages 地址，换域名只需设 SITE_BASE_URL 重建。
+BASE = os.environ.get('SITE_BASE_URL', 'https://songhonglei.github.io/exp-eval-report').rstrip('/')
 REPOSITORY = 'https://github.com/Songhonglei/exp-eval-report'
 CATEGORIES = {'models': {'zh': '模型', 'en': 'Models'},
               'skills': {'zh': 'Skill', 'en': 'Skills'},
