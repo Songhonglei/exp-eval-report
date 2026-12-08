@@ -12,12 +12,15 @@ A collection of experiments and evaluation reports on models, skills, and open-s
 |---:|---|---|---|---|
 | 1 | OrcaRouter 6-bit MLX | [OrcaRouter 本地拒答行为观察与评测方法反思](https://songhonglei.github.io/exp-eval-report/reports/orcarouter/zh/) | [Evaluating Refusal Behavior in OrcaRouter 6-bit MLX on Apple Silicon](https://songhonglei.github.io/exp-eval-report/reports/orcarouter/en/) | [Read](https://huggingface.co/datasets/EvanSong2008/orcarouter-6bit-mlx-evaluation-notes) |
 | 2 | Qwen-Image 2.1 | [Mac M5 Pro 上 Qwen-Image 2.1 的本地部署与验证](https://songhonglei.github.io/exp-eval-report/reports/qwen-image-2-1/zh/) | [Running Qwen-Image 2.1 on a 48GB Mac M5 Pro](https://songhonglei.github.io/exp-eval-report/reports/qwen-image-2-1/en/) | [Read](https://huggingface.co/datasets/EvanSong2008/qwen-image-2-1-m5-pro-engineering-report) |
+| 3 | Qwen4 Q6 与 abl-6 | [Qwen4 Q6 与 abl-6 的本机实测](https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/zh/) | [Qwen4 Q6 and abl-6 on a 48 GiB Mac M5 Pro](https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/en/) | [Read](https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report) |
 
 OrcaRouter 报告记录 114 个中文案例、160 次请求与评测协议缺陷；英文版是报告翻译，实验语言仍为中文。公开三份汇总 CSV，共 14 行数据，原始会话未公开。
 
 Qwen-Image 报告记录 Q4/Q6 部署、MPS VAE 回环异常、992 方形编辑规避方案与 25 个后续生成任务。公开六份 API 工作流、九张关键原尺寸图像及任务摘要。
 
-The OrcaRouter report covers 114 Chinese cases, 160 requests, and limitations of the evaluation protocol. Its English edition is a translation, not an English-language test. The Qwen-Image report covers deployment, VAE diagnostics, and Q4/Q6 observations. Each report retains its evidence scope, missing measurements, and AI-assistance disclosures.
+Qwen4 Q6 报告记录同机文本生成与内存对照、abl-6 低推理编码复测和 16,384 token 总上下文验证。报告公开六份 CSV，共 33 条汇总与边界记录。 [双语落地页](https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/)
+
+The OrcaRouter report covers 114 Chinese cases, 160 requests, and limitations of the evaluation protocol. Its English edition is a translation, not an English-language test. The Qwen-Image report covers deployment, VAE diagnostics, and Q4/Q6 observations. The Qwen4 report compares text generation, memory and coding on the same Mac and verifies the 16,384-token context boundary. Each report retains its evidence scope, missing measurements, and AI-assistance disclosures.
 
 ## 多项目与多仓库来源 Multi-repo report collection
 
@@ -33,18 +36,24 @@ reports/
 │   ├── zh/ / en/                 # GitHub Pages editions
 │   ├── assets/figures/
 │   └── data/                     # Aggregate tables
-└── qwen-image-2-1/
+├── qwen-image-2-1/
+│   ├── report.json
+│   ├── ARTICLE.zh-CN.md / ARTICLE.en.md
+│   ├── zh/ / en/
+│   ├── assets/figures/zh/ / en/
+│   └── evidence/                 # Workflows and selected evidence
+└── qwen4-q6-m5-pro/
     ├── report.json
     ├── ARTICLE.zh-CN.md / ARTICLE.en.md
     ├── zh/ / en/
     ├── assets/figures/zh/ / en/
-    └── evidence/                 # Workflows and selected evidence
+    └── data/                     # Text, coding, memory and context results
 assets/                           # Shared page design
 scripts/                          # Static build and checks
 templates/                        # New-report manifest template
 ```
 
-分类使用 `models`、`skills`、`open-source`。目前已发布两份模型报告；后续可按同一结构加入 Skill 和开源项目实验。
+分类使用 `models`、`skills`、`open-source`。目前已发布三份模型报告，后续可按同一结构加入 Skill 和开源项目实验。
 
 ## 构建与验证 Build and verify
 

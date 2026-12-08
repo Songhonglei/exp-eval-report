@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qwen4 Q6 与 abl-6 在 48 GiB Mac M5 Pro 上的本机实测 | exp-eval-report</title>
+<meta name="description" content="同机比较文本生成、内存和 Python 编码，验证 abl-6 低推理档以及 Qwen4 的 16,384 token 总上下文。">
+<link rel="canonical" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/zh/">
+<link rel="alternate" hreflang="zh-CN" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/zh/">
+<link rel="alternate" hreflang="en" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/en/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Qwen4 Q6 与 abl-6 在 48 GiB Mac M5 Pro 上的本机实测"><meta property="og:description" content="同机比较文本生成、内存和 Python 编码，验证 abl-6 低推理档以及 Qwen4 的 16,384 token 总上下文。"><meta property="og:url" content="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/zh/">
+<meta name="theme-color" content="#163b66">
+<link rel="stylesheet" href="../../../assets/site.css?v=8bf8e720cb11">
+<script src="../../../assets/site.js?v=e83266d681d6" defer></script>
+</head><body id="top">
+<a class="skip" href="#main">跳到正文</a><header class="site-header"><a href="../../../index.html" class="brand">exp-eval-report</a>
+<nav aria-label="网站导航">
+<a href="../../../index.html">报告目录</a>
+<a href="../en/index.html" hreflang="en">English</a>
+<a href="https://github.com/Songhonglei/exp-eval-report">GitHub</a></nav></header><main id="main"><section class="article-hero"><div><p class="breadcrumbs"><a href="../../../index.html">报告目录</a><span>模型</span><time datetime="2026-12-07">2026-12-07</time></p>
+<h1>Qwen4 Q6 与 abl-6 在 48 GiB Mac M5 Pro 上的本机实测</h1><p class="summary">同机比较文本生成、内存和 Python 编码，验证 abl-6 低推理档以及 Qwen4 的 16,384 token 总上下文。</p><nav class="article-actions" aria-label="报告资源">
+<a href="../en/index.html">English edition</a>
+<a href="https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report">Hugging Face 英文内容</a>
+<a href="../ARTICLE.zh-CN.md">Markdown 正文</a>
+<a href="../data/README.md">公开证据</a>
+</nav></div></section><div class="article-layout"><aside><details class="tocbox"><summary>本页目录</summary><nav aria-label="文章目录"><div class="toc">
+<ul>
+<li><a href="#1">1 测试环境与目标</a></li>
+<li><a href="#2">2 文本性能与内存</a></li>
+<li><a href="#3">3 编码耗时与可运行性</a></li>
+<li><a href="#4-qwen4-16384">4 Qwen4 输出预算与 16,384 边界</a></li>
+<li><a href="#5">5 结论与适用范围</a></li>
+<li><a href="#_1">公开数据与来源</a></li>
+</ul>
+</div>
+</nav></details></aside><article><p><strong>实验日期为 2026 年 12 月 7–8 日（UTC+8）。</strong> 在一台接电的 Apple M5 Pro 上，Qwen4 Q6 的文本生成在四档输入下达到 <strong>67.1–72.5 token/s</strong>。同样的合成提示词里，abl-6 为 <strong>18.2–24.5 token/s</strong>。编码部分给出了另一项实际取舍。将 abl-6 的请求推理强度设为 <code>low</code> 后，原来九次都耗尽预算的 Python 小题，九次都生成了通过完整判题的代码。</p>
+<h2 id="1">1 测试环境与目标</h2>
+<div class="table-wrap" role="region" tabindex="0" data-scroll-hint="表格可左右滑动" aria-label="数据表；表格可左右滑动"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>实测配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设备</td>
+<td>Apple M5 Pro，16 核 GPU，48 GiB 统一内存，macOS 26.5.1</td>
+</tr>
+<tr>
+<td>Qwen4 Q6</td>
+<td><a href="https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp/tree/4d0d781bd280aa98bddad170406e1837d10f01ce">mlx-community/Qwen4-35B-A3B-oQ6e-mtp</a>，oMLX 0.8.5，SSD N-gram mmap，Lightning MTP</td>
+</tr>
+<tr>
+<td>abl-6</td>
+<td><a href="https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit/tree/d7aecc5c5e8c45ced06cf0d92523db417528596f">grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit</a>，MTPLX Sustained，MTP 深度 3</td>
+</tr>
+<tr>
+<td>服务与并发</td>
+<td><code>qwenctl</code> 共用一个回环流式接口，每次只运行一套模型。MacH3 队列清空后暂停服务，测完恢复</td>
+</tr>
+<tr>
+<td>文本与编码采样</td>
+<td>温度 0，文本关闭思考，编码开启思考。MTPLX 请求绕过会话缓存，oMLX 禁用前缀缓存</td>
+</tr>
+</tbody>
+</table></div>
+<p>先记录短到长提示词的首字、吞吐、进程内存和简单指令执行。随后改造 Qwen4 的输出预算，实测 16,384 总上下文边界。最后复用原来的编码题和预算，通过请求参数验证 abl-6 的低推理档。</p>
+<h2 id="2">2 文本性能与内存</h2>
+<p>两套配置各跑了 12 次文本请求。每档三次，提示词使用相同的合成英文内容，输出上限为 192，表格取中位数。首字指从客户端发出请求到收到首个非空流式增量。生成速度用完成 token 数减 1，除以首末有效增量的间隔。</p>
+<figure class="report-figure"><a href="../assets/figures/zh/01-text.png"><img alt="折线图比较约 1K 到 12K 输入的首字延迟和生成速度" src="../assets/figures/zh/01-text.png" loading="lazy"></a><figcaption>图 1　输入变长时增加的等待主要体现在首字。约 12K 输入下，Qwen4 Q6 的首字是 6.13 秒，abl-6 是 49.61 秒。</figcaption></figure>
+<div class="table-wrap" role="region" tabindex="0" data-scroll-hint="表格可左右滑动" aria-label="数据表；表格可左右滑动"><table>
+<thead>
+<tr>
+<th>输入档</th>
+<th style="text-align: right;">Qwen4 Q6 首字（秒）</th>
+<th style="text-align: right;">abl-6 首字（秒）</th>
+<th style="text-align: right;">Qwen4 Q6 生成（token/s）</th>
+<th style="text-align: right;">abl-6 生成（token/s）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>约 1K</td>
+<td style="text-align: right;">0.67</td>
+<td style="text-align: right;">4.00</td>
+<td style="text-align: right;">70.2</td>
+<td style="text-align: right;">24.5</td>
+</tr>
+<tr>
+<td>约 4K</td>
+<td style="text-align: right;">2.17</td>
+<td style="text-align: right;">14.81</td>
+<td style="text-align: right;">71.0</td>
+<td style="text-align: right;">21.1</td>
+</tr>
+<tr>
+<td>约 8K</td>
+<td style="text-align: right;">4.14</td>
+<td style="text-align: right;">31.44</td>
+<td style="text-align: right;">72.5</td>
+<td style="text-align: right;">19.6</td>
+</tr>
+<tr>
+<td>约 12K</td>
+<td style="text-align: right;">6.13</td>
+<td style="text-align: right;">49.61</td>
+<td style="text-align: right;">67.1</td>
+<td style="text-align: right;">18.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>同机对照期间，Qwen4 Q6 的 macOS 进程物理内存采样峰值为 <strong>31.53 GiB</strong>，abl-6 为 <strong>28.08 GiB</strong>，相差 <strong>3.45 GiB</strong>。两轮系统交换空间峰值增量均为 0 MiB。进程物理占用包含该进程的 Metal 分配，和整机剩余内存、模型文件大小是不同指标。</p>
+<p>另外各跑了三个定向样例。abl-6 严格通过 3/3，Qwen4 通过 2/3。Qwen4 的长文检索三个值都正确，但 JSON 代码围栏触发了严格格式判定。</p>
+<h2 id="3">3 编码耗时与可运行性</h2>
+<p>两道小型 Python 函数题分别检查合并区间和滑窗最大值。合并区间有 5 个用例，滑窗最大值有 6 个。每个任务和预算组合生成三次，全部用例通过的一次答复计为整题通过。首段可见代码按首个可见回答增量计时，包含可能出现的围栏起始符。耗时均为三次中位数，横线代表这三次均无可见回答。</p>
+<figure class="report-figure"><a href="../assets/figures/zh/02-coding.png"><img alt="条形图显示 abl-6 low 通过 9 次，Qwen4 Q6 high 通过 6 次，abl-6 high 通过 0 次" src="../assets/figures/zh/02-coding.png" loading="lazy"></a><figcaption>图 2　每组九次生成来自两道题和三个题目预算组合，分母是生成次数。</figcaption></figure>
+<div class="table-wrap" role="region" tabindex="0" data-scroll-hint="表格可左右滑动" aria-label="数据表；表格可左右滑动"><table>
+<thead>
+<tr>
+<th>任务与输出预算</th>
+<th>配置</th>
+<th style="text-align: right;">首段可见代码（秒）</th>
+<th style="text-align: right;">总耗时（秒）</th>
+<th style="text-align: right;">整题通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>合并区间 · 1,024</td>
+<td>abl-6 low</td>
+<td style="text-align: right;">6.01</td>
+<td style="text-align: right;">9.81</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td>合并区间 · 1,024</td>
+<td>abl-6 high</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">54.69</td>
+<td style="text-align: right;">0/3</td>
+</tr>
+<tr>
+<td>合并区间 · 1,024</td>
+<td>Qwen4 Q6 high</td>
+<td style="text-align: right;">10.36</td>
+<td style="text-align: right;">12.15</td>
+<td style="text-align: right;">0/3</td>
+</tr>
+<tr>
+<td>滑窗最大值 · 1,024</td>
+<td>abl-6 low</td>
+<td style="text-align: right;">9.01</td>
+<td style="text-align: right;">10.28</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td>滑窗最大值 · 1,024</td>
+<td>abl-6 high</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">53.14</td>
+<td style="text-align: right;">0/3</td>
+</tr>
+<tr>
+<td>滑窗最大值 · 1,024</td>
+<td>Qwen4 Q6 high</td>
+<td style="text-align: right;">4.01</td>
+<td style="text-align: right;">7.42</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td>合并区间 · 2,048</td>
+<td>abl-6 low</td>
+<td style="text-align: right;">6.21</td>
+<td style="text-align: right;">10.24</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+<tr>
+<td>合并区间 · 2,048</td>
+<td>abl-6 high</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">107.09</td>
+<td style="text-align: right;">0/3</td>
+</tr>
+<tr>
+<td>合并区间 · 2,048</td>
+<td>Qwen4 Q6 high</td>
+<td style="text-align: right;">10.20</td>
+<td style="text-align: right;">13.95</td>
+<td style="text-align: right;">3/3</td>
+</tr>
+</tbody>
+</table></div>
+<p>abl-6 high 的 9 次请求都把预算用在思考 token 上。low 在合并区间上三次都只生成 266 token，在滑窗题上三次都生成 283 token。Qwen4 在滑窗题更快交付通过判题的代码。合并区间在 Qwen4 的 1,024 档截断，放宽到 2,048 后三次都以 1,256 token 自然结束。MTPLX 服务对 low 复测的每次请求均报告实际生效档位为 low，启动档位记录为 high。表中的历史 high 对应请求参数。</p>
+<h2 id="4-qwen4-16384">4 Qwen4 输出预算与 16,384 边界</h2>
+<p>后来应用的 <code>qwenctl</code> 配置默认允许 Qwen4 输出 4,096 token，按需最多 8,192。实际模板化输入与请求的输出预算合计上限为 16,384。四次流式压测关闭思考并忽略结束标记，持续生成到指定上限，测量持续吞吐和内存。</p>
+<figure class="report-figure"><a href="../assets/figures/zh/03-context.png"><img alt="四条堆叠条形分别显示四次压测输入输出预算，最后一条达到 16,384" src="../assets/figures/zh/03-context.png" loading="lazy"></a><figcaption>图 3　8,192 输入加 8,192 输出完整跑通。图中前三组短输入均为 76 token。</figcaption></figure>
+<div class="table-wrap" role="region" tabindex="0" data-scroll-hint="表格可左右滑动" aria-label="数据表；表格可左右滑动"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th style="text-align: right;">生成（token/s）</th>
+<th style="text-align: right;">总耗时（秒）</th>
+<th style="text-align: right;">进程内存峰值（GiB）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认 4,096 · 第一次</td>
+<td style="text-align: right;">71.1</td>
+<td style="text-align: right;">60.41</td>
+<td style="text-align: right;">30.10</td>
+</tr>
+<tr>
+<td>默认 4,096 · 第二次</td>
+<td style="text-align: right;">71.9</td>
+<td style="text-align: right;">57.18</td>
+<td style="text-align: right;">30.03</td>
+</tr>
+<tr>
+<td>短输入 + 8,192 输出</td>
+<td style="text-align: right;">71.6</td>
+<td style="text-align: right;">114.56</td>
+<td style="text-align: right;">30.46</td>
+</tr>
+<tr>
+<td>8,192 输入 + 8,192 输出</td>
+<td style="text-align: right;">67.8</td>
+<td style="text-align: right;">124.58</td>
+<td style="text-align: right;">31.26</td>
+</tr>
+</tbody>
+</table></div>
+<p>压测的系统交换空间峰值增量为 0 MiB。总预算超出 1 token 的显式和默认预算请求都返回 HTTP 400，错误码为 <code>context_length_exceeded</code>。单独请求 8,193 输出也返回 HTTP 400。最终入队校验版本通过边界复核、中文响应、SSE 和工具往返验收。另一次默认 4,096 的合并区间测试以 1,256 token 结束，5/5 个用例通过。</p>
+<h2 id="5">5 结论与适用范围</h2>
+<ul>
+<li>在本机与所测输入长度内，Qwen4 Q6 提供更快的文本首字和生成，并以更高的进程内存占用跑通了 16,384 总上下文。</li>
+<li>对这两道短函数题，abl-6 low 明显减少了推理占用，提高了代码交付率。Qwen4 的两道题对预算的敏感程度不同。</li>
+<li>两个文本配置的权重、引擎与推测解码不同。SSD N-gram 只测了开启状态。实测范围涵盖一台机器、合成文本、三次重复和两道函数题，吞吐及通过率适用于列出的配置与任务。</li>
+<li>中英文是同一实验的两个版本。四档文本吞吐和编码主体以英文提示词运行，定向样例另含中文任务。报告与图表由 AI 辅助整理，数字来自保存的计时与确定性用例判题。发布编辑未运行新实验。</li>
+</ul>
+<h2 id="_1">公开数据与来源</h2>
+<p>六份 CSV 共 33 条数据行，涵盖文本、编码、内存、长输出、边界和定向检查。原始提示词、会话、调试日志、思考内容与设备路径保存在本机。图表可从公开 CSV 重新生成。 <a href="../data/README.md">数据字典与下载</a></p>
+<p><code>qwenctl</code> 配置包含输出预算和入队校验。 <a href="https://github.com/Songhonglei/evan-file-syn/commit/07c4708bd54bf60cce21ed82ccca7d46dcce7fa4">qwenctl 提交</a> · <a href="https://github.com/jundot/omlx/releases/tag/v0.8.5">oMLX 0.8.5</a></p>
+<nav class="article-footer" aria-label="继续阅读"><a href="../../../index.html">返回全部报告</a><a href="https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report">Hugging Face</a><a href="https://github.com/Songhonglei/exp-eval-report/tree/main/reports/qwen4-q6-m5-pro">GitHub</a></nav></article></div></main><footer class="site-footer"><span>exp-eval-report</span><span>实验条件、证据与结论一并记录</span><a href="#top">回到顶部</a></footer></body></html>

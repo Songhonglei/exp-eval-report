@@ -1,0 +1,5 @@
+run,input_tokens,output_tokens,total_tokens,client_ttft_s,decode_tok_s,total_s,sampled_peak_physical_gib,swap_peak_growth_mib,finish_reason
+default-4096-1,76,4096,4172,2.8011,71.0779,60.4143,30.0975,0.0,length
+default-4096-2,76,4096,4172,0.2239,71.9033,57.1759,30.0334,0.0,length
+explicit-8192-short,76,8192,8268,0.2219,71.6415,114.5556,30.4628,0.0,length
+explicit-8192-boundary,8192,8192,16384,3.8372,67.8417,124.5758,31.2581,0.0,length

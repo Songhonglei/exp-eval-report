@@ -89,5 +89,59 @@
       },
       "url": "https://huggingface.co/datasets/EvanSong2008/qwen-image-2-1-m5-pro-engineering-report/blob/main/evidence/README.en.md"
     }
+  },
+  {
+    "id": "qwen4-q6-m5-pro",
+    "category": "models",
+    "experiment_date": "2026-12-07",
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "title": {
+      "zh": "Qwen4 Q6 与 abl-6 在 48 GiB Mac M5 Pro 上的本机实测",
+      "en": "Qwen4 Q6 and abl-6 on a 48 GiB Mac M5 Pro"
+    },
+    "description": {
+      "zh": "同机比较文本生成、内存和 Python 编码，验证 abl-6 低推理档以及 Qwen4 的 16,384 token 总上下文。",
+      "en": "A same-Mac comparison of text, memory and Python coding, with an abl-6 low-effort retest and Qwen4’s exact 16,384-token context boundary."
+    },
+    "topics": [
+      "Apple Silicon",
+      "oMLX",
+      "MTPLX",
+      "Python",
+      "SSD N-gram"
+    ],
+    "huggingface": "https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report",
+    "source_repositories": [
+      {
+        "name": "Qwen4 Q6 checkpoint",
+        "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp/tree/4d0d781bd280aa98bddad170406e1837d10f01ce"
+      },
+      {
+        "name": "abl-6 checkpoint",
+        "url": "https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit/tree/d7aecc5c5e8c45ced06cf0d92523db417528596f"
+      },
+      {
+        "name": "oMLX 0.8.5",
+        "url": "https://github.com/jundot/omlx/releases/tag/v0.8.5"
+      },
+      {
+        "name": "qwenctl",
+        "url": "https://github.com/Songhonglei/evan-file-syn/tree/07c4708bd54bf60cce21ed82ccca7d46dcce7fa4/local-model-syn"
+      }
+    ],
+    "preview": {
+      "zh": "assets/figures/zh/02-coding.png",
+      "en": "assets/figures/en/02-coding.png"
+    },
+    "evidence": {
+      "path": "data/README.md",
+      "description": {
+        "zh": "六份 CSV 和六张双语图表，覆盖 33 条汇总与边界记录。",
+        "en": "Six CSV tables with 33 aggregate or operational rows, plus six chart images across two languages."
+      }
+    }
   }
 ]
