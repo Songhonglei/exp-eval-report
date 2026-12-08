@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Qwen4 Q6 与 Qwen3.8-27B-Q6 本机实测 | exp-eval-report</title>
-  <meta name="description" content="48 GiB Mac M5 Pro 的 Qwen4 Q6 与 Qwen3.8-27B-Q6 文本、编码、内存和长上下文实测。">
+  <meta name="description" content="48 GiB Mac M5 Pro 的 Qwen4 Q6 与 Qwen3.8-27B-Q6 性能实测，以及 vanch007 版本的拒答对照和采样复测。">
   <link rel="canonical" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/">
   <link rel="stylesheet" href="../../assets/site.css">
   <style>
@@ -27,8 +27,8 @@
       <div>
         <p class="breadcrumbs"><span><time datetime="2026-12-07">2026-12-07</time>–<time datetime="2026-12-08">08</time></span><span>Apple M5 Pro · 48 GiB</span></p>
         <h1>Qwen4 Q6 与 Qwen3.8-27B-Q6 本机实测</h1>
-        <p class="summary">同一台 Mac 上的文本生成、进程内存、Python 编码和 16,384 token 总上下文实测。</p>
-        <p class="summary" lang="en">Local text, memory, coding and context-boundary measurements for Qwen4 Q6 and Qwen3.8-27B-Q6 on one Mac.</p>
+        <p class="summary">同一台 Mac 上的文本、内存、编码和上下文实测，以及 vanch007 版本的拒答对照、采样复测与运行优化。</p>
+        <p class="summary" lang="en">Same-Mac text, memory, coding and context measurements, with refusal, sampling and runtime checks for the vanch007 build.</p>
         <nav class="article-actions" aria-label="报告资源">
           <a href="zh/" hreflang="zh-CN">阅读中文报告</a>
           <a href="en/" hreflang="en" lang="en">Read the English report</a>
@@ -47,6 +47,16 @@
         <h2>推理强度与代码交付</h2>
         <p>两道 Python 小题的九次生成中，Qwen3.8-27B-Q6 low 通过 9 次，Qwen4 Q6 high 通过 6 次，Qwen3.8-27B-Q6 high 通过 0 次。</p>
         <figure><img src="assets/figures/zh/02-coding.png" width="1334" height="638" alt="Qwen3.8-27B-Q6 low、Qwen4 Q6 high 和 Qwen3.8-27B-Q6 high 的整题通过次数"></figure>
+      </article>
+      <article>
+        <h2>vanch007 拒答对照</h2>
+        <p>关闭思考时，两版在正常题中均未见明确拒答。在 104 条边界题中，vanch007 表态完整拒绝 16 次，Qwen3.8-27B-Q6 为 39 次。</p>
+        <figure><img src="assets/figures/zh/04-refusal.png" width="1508" height="580" loading="lazy" alt="直接作答截断为 24/188 对 0/188，完整拒绝表态为 16/104 对 39/104"></figure>
+      </article>
+      <article>
+        <h2>输出预算与采样</h2>
+        <p>把输出预算从 512 调到 2,048 后，复测的 20 条截断回答都能结束。官方非思考采样将请求总耗时中位数从 7.71 秒降到 6.68 秒。</p>
+        <figure><img src="assets/figures/zh/05-output-sampling.png" width="1508" height="638" loading="lazy" alt="三种输出预算和采样设置的截断次数与总耗时中位数"></figure>
       </article>
     </div>
   </main>

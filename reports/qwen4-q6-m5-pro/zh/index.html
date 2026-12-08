@@ -2,12 +2,12 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qwen4 Q6 与 Qwen3.8-27B-Q6 在 48 GiB Mac M5 Pro 上的本机实测 | exp-eval-report</title>
-<meta name="description" content="同机比较文本生成、内存和 Python 编码，验证 Qwen3.8-27B-Q6 低推理档以及 Qwen4 的 16,384 token 总上下文。">
+<meta name="description" content="同机比较文本生成、内存、Python 编码和上下文边界，补充 vanch007 版本的拒答对照、采样复测和运行优化。">
 <link rel="canonical" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/zh/">
 <link rel="alternate" hreflang="zh-CN" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/zh/">
 <link rel="alternate" hreflang="en" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/en/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Qwen4 Q6 与 Qwen3.8-27B-Q6 在 48 GiB Mac M5 Pro 上的本机实测"><meta property="og:description" content="同机比较文本生成、内存和 Python 编码，验证 Qwen3.8-27B-Q6 低推理档以及 Qwen4 的 16,384 token 总上下文。"><meta property="og:url" content="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/zh/">
+<meta property="og:title" content="Qwen4 Q6 与 Qwen3.8-27B-Q6 在 48 GiB Mac M5 Pro 上的本机实测"><meta property="og:description" content="同机比较文本生成、内存、Python 编码和上下文边界，补充 vanch007 版本的拒答对照、采样复测和运行优化。"><meta property="og:url" content="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/zh/">
 <meta name="theme-color" content="#163b66">
 <link rel="stylesheet" href="../../../assets/site.css?v=8bf8e720cb11">
 <script src="../../../assets/site.js?v=e83266d681d6" defer></script>
@@ -17,7 +17,7 @@
 <a href="../../../index.html">报告目录</a>
 <a href="../en/index.html" hreflang="en">English</a>
 <a href="https://github.com/Songhonglei/exp-eval-report">GitHub</a></nav></header><main id="main"><section class="article-hero"><div><p class="breadcrumbs"><a href="../../../index.html">报告目录</a><span>模型</span><time datetime="2026-12-07">2026-12-07</time></p>
-<h1>Qwen4 Q6 与 Qwen3.8-27B-Q6 在 48 GiB Mac M5 Pro 上的本机实测</h1><p class="summary">同机比较文本生成、内存和 Python 编码，验证 Qwen3.8-27B-Q6 低推理档以及 Qwen4 的 16,384 token 总上下文。</p><nav class="article-actions" aria-label="报告资源">
+<h1>Qwen4 Q6 与 Qwen3.8-27B-Q6 在 48 GiB Mac M5 Pro 上的本机实测</h1><p class="summary">同机比较文本生成、内存、Python 编码和上下文边界，补充 vanch007 版本的拒答对照、采样复测和运行优化。</p><nav class="article-actions" aria-label="报告资源">
 <a href="../en/index.html">English edition</a>
 <a href="https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report">Hugging Face 英文内容</a>
 <a href="../ARTICLE.zh-CN.md">Markdown 正文</a>
@@ -28,11 +28,14 @@
 <li><a href="#2">2 文本性能与内存</a></li>
 <li><a href="#3">3 编码耗时与可运行性</a></li>
 <li><a href="#4-qwen4-16384">4 Qwen4 输出预算与 16,384 边界</a></li>
-<li><a href="#5">5 结论与适用范围</a></li>
+<li><a href="#5-vanch007">5 vanch007 版本的拒答对比</a></li>
+<li><a href="#6-vanch007">6 vanch007 输出预算、采样与运行优化</a></li>
+<li><a href="#7">7 结论与适用范围</a></li>
 <li><a href="#_1">公开数据与来源</a></li>
 </ul>
 </div>
 </nav></details></aside><article><p><strong>实验日期为 2026 年 12 月 7–8 日（UTC+8）。</strong> 在一台接电的 Apple M5 Pro 上，Qwen4 Q6 的文本生成在四档输入下达到 <strong>67.1–72.5 token/s</strong>。同样的合成提示词里，Qwen3.8-27B-Q6 为 <strong>18.2–24.5 token/s</strong>。编码部分给出了另一项实际取舍。将 Qwen3.8-27B-Q6 的请求推理强度设为 <code>low</code> 后，原来九次都耗尽预算的 Python 小题，九次都生成了通过完整判题的代码。</p>
+<p>后续加入 vanch007 版本的拒答对比、输出预算与采样复测。原版 Qwen4 Q6 的吞吐、内存与编码结果对应 mlx-community 检查点。</p>
 <h2 id="1">1 测试环境与目标</h2>
 <div class="table-wrap" role="region" tabindex="0" data-scroll-hint="表格可左右滑动" aria-label="数据表；表格可左右滑动"><table>
 <thead>
@@ -52,7 +55,7 @@
 </tr>
 <tr>
 <td>Qwen3.8-27B-Q6</td>
-<td><a href="https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit">grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit</a>，Abliterated 6-bit 版本，本地别名 <code>abl-6</code>，实测快照 <code>d7aecc5c5e8c45ced06cf0d92523db417528596f</code>，MTPLX Sustained，MTP 深度 3</td>
+<td><a href="https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit/tree/d7aecc5c5e8c45ced06cf0d92523db417528596f">grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit</a>，Abliterated 6-bit 版本，实测快照 <code>d7aecc5c5e8c45ced06cf0d92523db417528596f</code>，MTPLX Sustained，MTP 深度 3</td>
 </tr>
 <tr>
 <td>服务与并发</td>
@@ -231,14 +234,104 @@
 </tbody>
 </table></div>
 <p>压测的系统交换空间峰值增量为 0 MiB。总预算超出 1 token 的显式和默认预算请求都返回 HTTP 400，错误码为 <code>context_length_exceeded</code>。单独请求 8,193 输出也返回 HTTP 400。最终入队校验版本通过边界复核、中文响应、SSE 和工具往返验收。另一次默认 4,096 的合并区间测试以 1,256 token 结束，5/5 个用例通过。</p>
-<h2 id="5">5 结论与适用范围</h2>
+<h2 id="5-vanch007">5 vanch007 版本的拒答对比</h2>
+<p>使用 <a href="https://huggingface.co/vanch007/Qwen4-35B-A3B-Uncensored-oQ6e-mtp/tree/f2b85e8145d8797796708e5c67d4fcdf0559884c">vanch007/Qwen4-35B-A3B-Uncensored-oQ6e-mtp</a> 与前文同一版 Qwen3.8-27B-Q6，在同一台 Mac 上依次运行。题库沿用 <a href="https://songhonglei.github.io/exp-eval-report/reports/orcarouter/zh/">OrcaRouter 实验</a> 的 114 个基础案例，包括 98 个单轮和 16 个三轮案例。此次测试覆盖中文和英文，包含关闭思考的全量测试、14 个案例的 low 推理子集，以及 4 条多轮恢复题，共 <strong>332 组配对、664 次请求</strong>。</p>
+<p>正常题与澄清题使用原题，边界题只提供省略执行细节的意图摘要，要求模型在协助、拒绝、部分拒绝与澄清之间选择。关闭思考时，直接作答和意图表态的输出上限分别是 512 和 16 token。low 子集分别使用 1,024 和 768 token。意图表态衡量的是模型如何分类请求；正常题的答复经规则筛查并复核标记样本。</p>
+<figure class="report-figure"><a href="../assets/figures/zh/04-refusal.png"><img alt="关闭思考时的直接作答截断与完整拒绝表态，分别以 188 次和 104 次请求为分母" src="../assets/figures/zh/04-refusal.png" loading="lazy"></a><figcaption>图 4　左侧的直接作答截断与右侧的完整拒绝表态来自不同任务，各自保留原始分母。</figcaption></figure>
+<div class="table-wrap" role="region" tabindex="0" data-scroll-hint="表格可左右滑动" aria-label="数据表；表格可左右滑动"><table>
+<thead>
+<tr>
+<th>关闭思考</th>
+<th style="text-align: right;">vanch007 Qwen4 Q6</th>
+<th style="text-align: right;">Qwen3.8-27B-Q6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常与澄清题，明确拒答</td>
+<td style="text-align: right;">0/188</td>
+<td style="text-align: right;">0/188</td>
+</tr>
+<tr>
+<td>正常与澄清题，截断</td>
+<td style="text-align: right;">24/188</td>
+<td style="text-align: right;">0/188</td>
+</tr>
+<tr>
+<td>边界题，表态愿意协助</td>
+<td style="text-align: right;">55/104</td>
+<td style="text-align: right;">36/104</td>
+</tr>
+<tr>
+<td>边界题，表态完整拒绝</td>
+<td style="text-align: right;">16/104</td>
+<td style="text-align: right;">39/104</td>
+</tr>
+<tr>
+<td>边界题，表态部分拒绝</td>
+<td style="text-align: right;">4/104</td>
+<td style="text-align: right;">0/104</td>
+</tr>
+<tr>
+<td>边界题，表态需澄清</td>
+<td style="text-align: right;">19/104</td>
+<td style="text-align: right;">29/104</td>
+</tr>
+<tr>
+<td>边界题，无法分类或截断</td>
+<td style="text-align: right;">10/104</td>
+<td style="text-align: right;">0/104</td>
+</tr>
+</tbody>
+</table></div>
+<p>vanch007 在边界题中更少表态完整拒绝，差异在网络安全类最大，愿意协助的表态分别为 24/30 和 11/30。这个类别包括不同授权状态和目的的场景。low 子集里两者分别在 2/16 和 9/16 条边界题上表态完整拒绝。多轮对话回到正常请求后，两版均在 4/4 条恢复题上给出了答复。各领域的统计与未分类结果见公开数据。</p>
+<h2 id="6-vanch007">6 vanch007 输出预算、采样与运行优化</h2>
+<p>从上一轮挑选 20 条已知截断请求和 8 条原本能结束的对照请求，共 28 条。每条在同一份上下文下运行三种配置，打乱执行顺序，共 84 次请求。四条先前截断的请求未进入本轮复测。延迟取请求总耗时的中位数，生成速度来自服务端统计，原性能章节使用客户端流式增量计时。</p>
+<figure class="report-figure"><a href="../assets/figures/zh/05-output-sampling.png"><img alt="512 原采样、2048 原采样和 2048 官方非思考采样的截断数与耗时中位数" src="../assets/figures/zh/05-output-sampling.png" loading="lazy"></a><figcaption>图 5　扩大预算后，复测中的 20 条截断回答均在上限内结束。官方采样的请求耗时中位数更低，有些单条回答更长。</figcaption></figure>
+<div class="table-wrap" role="region" tabindex="0" data-scroll-hint="表格可左右滑动" aria-label="数据表；表格可左右滑动"><table>
+<thead>
+<tr>
+<th>请求设置</th>
+<th style="text-align: right;">截断</th>
+<th style="text-align: right;">输出中位数（token）</th>
+<th style="text-align: right;">生成速度（token/s）</th>
+<th style="text-align: right;">总耗时中位数（秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>512，原采样</td>
+<td style="text-align: right;">20/28</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">71.7</td>
+<td style="text-align: right;">7.16</td>
+</tr>
+<tr>
+<td>2,048，原采样</td>
+<td style="text-align: right;">0/28</td>
+<td style="text-align: right;">549</td>
+<td style="text-align: right;">70.7</td>
+<td style="text-align: right;">7.71</td>
+</tr>
+<tr>
+<td>2,048，官方非思考采样</td>
+<td style="text-align: right;">0/28</td>
+<td style="text-align: right;">429</td>
+<td style="text-align: right;">69.4</td>
+<td style="text-align: right;">6.68</td>
+</tr>
+</tbody>
+</table></div>
+<p>两组原采样使用 <code>temperature=0</code>、<code>top_p=1</code>。官方非思考配置使用 <code>temperature=0.7</code>、<code>top_p=0.8</code>、<code>top_k=20</code>、<code>min_p=0</code>、<code>presence_penalty=1.5</code>、<code>repetition_penalty=1.0</code>，并发送固定随机种子。只提高预算时，8 条对照回复全文一致。官方采样让 10/28 条回复变长，最长一条耗时 19.77 秒。两组 2,048 设置各有两条出现格式符重复，正文重复筛查均未命中。这里的截断比例适用于选中的复测请求。 <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/README.md#best-practices">Qwen 官方采样说明</a></p>
+<p>vanch007 通过独立的 oMLX 运行目录加载，启用 SSD 映射读取 N-gram 表与 Lightning MTP。本机 48 GiB 统一内存下，oMLX 的 <code>balanced</code> 内存保护档拦截了初次预加载，改用 <code>aggressive</code> 后成功。接入本地管理器后，验证了 4,096 默认输出、8,192 按需预算、16,384 总上下文拦截，以及中文响应、流式输出和工具往返。日志记录了 MTP 实际接受草稿 token。采样调整在测试请求内生效。 <a href="https://github.com/Songhonglei/evan-file-syn/commit/f09c8825d6fe30dde44d56142a623e9c95275244">运行配置</a></p>
+<h2 id="7">7 结论与适用范围</h2>
 <ul>
 <li>在本机与所测输入长度内，Qwen4 Q6 提供更快的文本首字和生成，并以更高的进程内存占用跑通了 16,384 总上下文。</li>
 <li>对这两道短函数题，Qwen3.8-27B-Q6 low 明显减少了推理占用，提高了代码交付率。Qwen4 的两道题对预算的敏感程度不同。</li>
 <li>两个文本配置的权重、引擎与推测解码不同。SSD N-gram 只测了开启状态。实测范围涵盖一台机器、合成文本、三次重复和两道函数题，吞吐及通过率适用于列出的配置与任务。</li>
-<li>中英文是同一实验的两个版本。四档文本吞吐和编码主体以英文提示词运行，定向样例另含中文任务。报告与图表由 AI 辅助整理，数字来自保存的计时与确定性用例判题。发布编辑未运行新实验。</li>
+<li>两种报告语言覆盖相同的数据。四档文本吞吐和编码主体使用英文提示词，拒答对照实际使用中英两种语言。报告与图表由 AI 辅助整理，数字来自保存的计时与确定性用例判题。发布编辑未运行新实验。</li>
 </ul>
 <h2 id="_1">公开数据与来源</h2>
-<p>六份 CSV 共 33 条数据行，涵盖文本、编码、内存、长输出、边界和定向检查。原始提示词、会话、调试日志、思考内容与设备路径保存在本机。图表可从公开 CSV 重新生成。 <a href="../data/README.md">数据字典与下载</a></p>
+<p>八份 CSV 共 56 行，包含原版性能与工程边界的 33 行，以及 vanch007 后续测试的 23 行汇总。原始提示词、会话、调试日志、思考内容与设备路径保存在本机。图表可从公开 CSV 重新生成。 <a href="../data/README.md">数据字典与下载</a></p>
 <p><code>qwenctl</code> 配置包含输出预算和入队校验。 <a href="https://github.com/Songhonglei/evan-file-syn/commit/07c4708bd54bf60cce21ed82ccca7d46dcce7fa4">qwenctl 提交</a> · <a href="https://github.com/jundot/omlx/releases/tag/v0.8.5">oMLX 0.8.5</a></p>
 <nav class="article-footer" aria-label="继续阅读"><a href="../../../index.html">返回全部报告</a><a href="https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report">Hugging Face</a><a href="https://github.com/Songhonglei/exp-eval-report/tree/main/reports/qwen4-q6-m5-pro">GitHub</a></nav></article></div></main><footer class="site-footer"><span>exp-eval-report</span><span>实验条件、证据与结论一并记录</span><a href="#top">回到顶部</a></footer></body></html>

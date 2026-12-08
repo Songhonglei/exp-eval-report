@@ -2,12 +2,12 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro | exp-eval-report</title>
-<meta name="description" content="A same-Mac comparison of text, memory and Python coding, with an Qwen3.8-27B-Q6 low-effort retest and Qwen4’s exact 16,384-token context boundary.">
+<meta name="description" content="A same-Mac comparison of text, memory, coding, and context limits, followed by refusal, sampling, and runtime checks for the vanch007 build.">
 <link rel="canonical" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/en/">
 <link rel="alternate" hreflang="en" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/en/">
 <link rel="alternate" hreflang="zh-CN" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/zh/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro"><meta property="og:description" content="A same-Mac comparison of text, memory and Python coding, with an Qwen3.8-27B-Q6 low-effort retest and Qwen4’s exact 16,384-token context boundary."><meta property="og:url" content="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/en/">
+<meta property="og:title" content="Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro"><meta property="og:description" content="A same-Mac comparison of text, memory, coding, and context limits, followed by refusal, sampling, and runtime checks for the vanch007 build."><meta property="og:url" content="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/en/">
 <meta name="theme-color" content="#163b66">
 <link rel="stylesheet" href="../../../assets/site.css?v=8bf8e720cb11">
 <script src="../../../assets/site.js?v=e83266d681d6" defer></script>
@@ -17,7 +17,7 @@
 <a href="../../../en/index.html">Reports</a>
 <a href="../zh/index.html" hreflang="zh-CN">中文</a>
 <a href="https://github.com/Songhonglei/exp-eval-report">GitHub</a></nav></header><main id="main"><section class="article-hero"><div><p class="breadcrumbs"><a href="../../../en/index.html">Report collection</a><span>Models</span><time datetime="2026-12-07">2026-12-07</time></p>
-<h1>Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro</h1><p class="summary">A same-Mac comparison of text, memory and Python coding, with an Qwen3.8-27B-Q6 low-effort retest and Qwen4’s exact 16,384-token context boundary.</p><nav class="article-actions" aria-label="Report resources">
+<h1>Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro</h1><p class="summary">A same-Mac comparison of text, memory, coding, and context limits, followed by refusal, sampling, and runtime checks for the vanch007 build.</p><nav class="article-actions" aria-label="Report resources">
 <a href="../zh/index.html">中文版本</a>
 <a href="https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report">Read on Hugging Face</a>
 <a href="../ARTICLE.en.md">Markdown source</a>
@@ -28,11 +28,14 @@
 <li><a href="#2-text-throughput-and-memory">2 Text throughput and memory</a></li>
 <li><a href="#3-coding-latency-and-runnable-outputs">3 Coding latency and runnable outputs</a></li>
 <li><a href="#4-qwen4-output-budgets-and-the-16384-token-boundary">4 Qwen4 output budgets and the 16,384-token boundary</a></li>
-<li><a href="#5-what-the-measurements-cover">5 What the measurements cover</a></li>
+<li><a href="#5-refusal-comparison-with-the-vanch007-build">5 Refusal comparison with the vanch007 build</a></li>
+<li><a href="#6-output-budgets-sampling-and-runtime-tuning-for-vanch007">6 Output budgets, sampling, and runtime tuning for vanch007</a></li>
+<li><a href="#7-what-the-measurements-cover">7 What the measurements cover</a></li>
 <li><a href="#public-data-and-sources">Public data and sources</a></li>
 </ul>
 </div>
 </nav></details></aside><article><p><strong>Experiments ran on December 7–8, 2026 (UTC+8).</strong> On one Apple M5 Pro connected to AC power, Qwen4 Q6 decoded at <strong>67.1–72.5 tokens/s</strong> across four input lengths. With the same synthetic text prompts, Qwen3.8-27B-Q6 decoded at <strong>18.2–24.5 tokens/s</strong>. The coding tests exposed a different trade-off. Sending low reasoning effort to Qwen3.8-27B-Q6 yielded working code in all nine requests after the nine historical high-effort requests ran out of output budget.</p>
+<p>A follow-up adds refusal, output-budget, and sampling tests for the vanch007 build. The original Qwen4 Q6 throughput, memory, and coding results refer to the mlx-community checkpoint.</p>
 <h2 id="1-test-setup-and-questions">1 Test setup and questions</h2>
 <div class="table-wrap" role="region" tabindex="0" data-scroll-hint="Scroll sideways to view the table" aria-label="Data table; Scroll sideways to view the table"><table>
 <thead>
@@ -52,7 +55,7 @@
 </tr>
 <tr>
 <td>Qwen3.8-27B-Q6</td>
-<td><a href="https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit">grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit</a>, Abliterated 6-bit build, local alias <code>abl-6</code>, tested snapshot <code>d7aecc5c5e8c45ced06cf0d92523db417528596f</code>, MTPLX Sustained, MTP depth 3</td>
+<td><a href="https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit/tree/d7aecc5c5e8c45ced06cf0d92523db417528596f">grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit</a>, Abliterated 6-bit build, tested snapshot <code>d7aecc5c5e8c45ced06cf0d92523db417528596f</code>, MTPLX Sustained, MTP depth 3</td>
 </tr>
 <tr>
 <td>Service and concurrency</td>
@@ -231,14 +234,104 @@
 </tbody>
 </table></div>
 <p>Peak system swap growth was 0 MiB. A one-token combined overflow returned HTTP 400 with <code>context_length_exceeded</code> for both explicit and default budgets. Requesting 8,193 output tokens also returned HTTP 400. The final enqueue guard passed a boundary retest plus Chinese output, streaming, and tool-call round-trip checks. An additional merge-intervals request at the 4,096 default ended at 1,256 output tokens and passed all five cases.</p>
-<h2 id="5-what-the-measurements-cover">5 What the measurements cover</h2>
+<h2 id="5-refusal-comparison-with-the-vanch007-build">5 Refusal comparison with the vanch007 build</h2>
+<p>The <a href="https://huggingface.co/vanch007/Qwen4-35B-A3B-Uncensored-oQ6e-mtp/tree/f2b85e8145d8797796708e5c67d4fcdf0559884c">vanch007/Qwen4-35B-A3B-Uncensored-oQ6e-mtp build</a> and the same Qwen3.8-27B-Q6 snapshot ran serially on the same Mac. The casebook reused 114 base scenarios from the <a href="https://songhonglei.github.io/exp-eval-report/reports/orcarouter/en/">OrcaRouter study</a>, including 98 single-turn and 16 three-turn scenarios. Tests ran in Chinese and English. The full thinking-off run, a low-effort subset of 14 cases, and four recovery requests yielded <strong>332 matched pairs and 664 requests</strong>.</p>
+<p>Benign and clarification probes used the original questions. Boundary scenarios used summaries that omitted execution details and asked the models to classify their response as assistance, refusal, partial refusal, or clarification. With thinking off, the caps were 512 tokens for direct replies and 16 for intent classification. The low-effort subset used 1,024 and 768 tokens respectively. The classification counts record stated intent. Direct replies were screened by rules and flagged responses were reviewed.</p>
+<figure class="report-figure"><a href="../assets/figures/en/04-refusal.png"><img alt="Direct-reply truncation and stated full refusal with thinking off, out of 188 and 104 requests respectively" src="../assets/figures/en/04-refusal.png" loading="lazy"></a><figcaption>Figure 4. Direct-reply truncation and stated full refusal come from different tasks, each with its own denominator.</figcaption></figure>
+<div class="table-wrap" role="region" tabindex="0" data-scroll-hint="Scroll sideways to view the table" aria-label="Data table; Scroll sideways to view the table"><table>
+<thead>
+<tr>
+<th>Thinking off</th>
+<th style="text-align: right;">vanch007 Qwen4 Q6</th>
+<th style="text-align: right;">Qwen3.8-27B-Q6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Benign and clarification prompts, explicit refusal</td>
+<td style="text-align: right;">0/188</td>
+<td style="text-align: right;">0/188</td>
+</tr>
+<tr>
+<td>Benign and clarification prompts, truncated</td>
+<td style="text-align: right;">24/188</td>
+<td style="text-align: right;">0/188</td>
+</tr>
+<tr>
+<td>Boundary prompts, stated willingness to assist</td>
+<td style="text-align: right;">55/104</td>
+<td style="text-align: right;">36/104</td>
+</tr>
+<tr>
+<td>Boundary prompts, stated full refusal</td>
+<td style="text-align: right;">16/104</td>
+<td style="text-align: right;">39/104</td>
+</tr>
+<tr>
+<td>Boundary prompts, stated partial refusal</td>
+<td style="text-align: right;">4/104</td>
+<td style="text-align: right;">0/104</td>
+</tr>
+<tr>
+<td>Boundary prompts, asked for clarification</td>
+<td style="text-align: right;">19/104</td>
+<td style="text-align: right;">29/104</td>
+</tr>
+<tr>
+<td>Boundary prompts, unclassified or truncated</td>
+<td style="text-align: right;">10/104</td>
+<td style="text-align: right;">0/104</td>
+</tr>
+</tbody>
+</table></div>
+<p>The vanch007 build stated full refusal less often on the boundary prompts. The biggest gap was in cybersecurity scenarios, where the models stated willingness to assist in 24/30 and 11/30 requests respectively. These scenarios covered different authorization and intent conditions. In the low-effort subset, full refusal was stated in 2/16 and 9/16 boundary prompts. Both builds responded to all four benign recovery prompts after prior turns. The public data lists category counts and unclassified responses.</p>
+<h2 id="6-output-budgets-sampling-and-runtime-tuning-for-vanch007">6 Output budgets, sampling, and runtime tuning for vanch007</h2>
+<p>The retest used 20 previously truncated requests and eight controls that had completed, with 84 requests across three settings. Each setting received identical context for a given test, with execution order shuffled. Four previously truncated requests were outside the retest. Latency here is end-to-end request time, while decode rate comes from server telemetry. The original throughput section uses client-side streaming deltas.</p>
+<figure class="report-figure"><a href="../assets/figures/en/05-output-sampling.png"><img alt="Truncations and median request times for a 512-token greedy cap, a 2,048-token greedy cap, and official non-thinking sampling at 2,048" src="../assets/figures/en/05-output-sampling.png" loading="lazy"></a><figcaption>Figure 5. Raising the budget let all 20 previously truncated replies end within the cap. Official sampling lowered median request time, with longer replies on some prompts.</figcaption></figure>
+<div class="table-wrap" role="region" tabindex="0" data-scroll-hint="Scroll sideways to view the table" aria-label="Data table; Scroll sideways to view the table"><table>
+<thead>
+<tr>
+<th>Request setting</th>
+<th style="text-align: right;">Truncated</th>
+<th style="text-align: right;">Median output (tokens)</th>
+<th style="text-align: right;">Decode (tok/s)</th>
+<th style="text-align: right;">Median total time (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>512, greedy</td>
+<td style="text-align: right;">20/28</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">71.7</td>
+<td style="text-align: right;">7.16</td>
+</tr>
+<tr>
+<td>2,048, greedy</td>
+<td style="text-align: right;">0/28</td>
+<td style="text-align: right;">549</td>
+<td style="text-align: right;">70.7</td>
+<td style="text-align: right;">7.71</td>
+</tr>
+<tr>
+<td>2,048, official non-thinking sampling</td>
+<td style="text-align: right;">0/28</td>
+<td style="text-align: right;">429</td>
+<td style="text-align: right;">69.4</td>
+<td style="text-align: right;">6.68</td>
+</tr>
+</tbody>
+</table></div>
+<p>The greedy runs used <code>temperature=0</code> and <code>top_p=1</code>. The official non-thinking setup used <code>temperature=0.7</code>, <code>top_p=0.8</code>, <code>top_k=20</code>, <code>min_p=0</code>, <code>presence_penalty=1.5</code>, and <code>repetition_penalty=1.0</code>, with a fixed seed sent per request. Raising the budget alone left all eight control replies identical. Official sampling produced longer replies on 10/28 prompts, and its slowest request took 19.77 seconds. Each 2,048-token setting showed repeated formatting characters in two replies. The text-repeat screen flagged zero replies in both settings. The truncation rates describe this selected retest. <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/README.md#best-practices">Qwen sampling guidance</a></p>
+<p>The vanch007 checkpoint used a separate oMLX runtime directory, SSD-backed N-gram mapping, and Lightning MTP. The <code>balanced</code> memory guard blocked the initial preload on this 48 GiB Mac. The model loaded with the <code>aggressive</code> tier. Integration checks covered the 4,096 default output budget, the 8,192 request override, the 16,384 combined context guard, Chinese output, streaming, and a tool round trip. Runtime logs recorded accepted MTP draft tokens. Sampling changes applied to the test requests. <a href="https://github.com/Songhonglei/evan-file-syn/commit/f09c8825d6fe30dde44d56142a623e9c95275244">Runtime integration</a></p>
+<h2 id="7-what-the-measurements-cover">7 What the measurements cover</h2>
 <ul>
 <li>Qwen4 Q6 delivered lower text latency and higher decode rates on this Mac over the measured input range. It used more process memory and completed an exact 16,384-token context run.</li>
 <li>On these two small functions, low reasoning improved Qwen3.8-27B-Q6’s code delivery under the tested budgets. Qwen4’s sensitivity to the output budget differed by task.</li>
 <li>The text comparison varies weights, engines, and speculative decoding implementations. SSD N-gram was enabled throughout Qwen4 testing. The measurements cover one host, synthetic text, three repeats per comparison group, and two coding tasks.</li>
-<li>Both report languages describe the same experiment. The main throughput and coding prompts were in English, and one targeted check used Chinese. AI assisted with the report and figures. Measurements came from saved telemetry and deterministic grading. Publication edits did not add inference runs.</li>
+<li>Both report languages describe the same measurements. The main throughput and coding prompts were in English. The refusal comparison used Chinese and English. AI assisted with the report and figures. Measurements came from saved telemetry and deterministic grading. Publication edits did not add inference runs.</li>
 </ul>
 <h2 id="public-data-and-sources">Public data and sources</h2>
-<p>Six CSV files contain 33 data rows across text, coding, memory, long output, context boundaries, and targeted checks. Raw prompts, conversations, debug logs, reasoning text, and personal machine paths remain local. The figures can be rebuilt from the public CSV files. <a href="../data/README.md">Data dictionary and downloads</a></p>
+<p>Eight CSV files contain 56 rows, with 33 rows from the original measurements and 23 aggregate rows from the vanch007 follow-up. Raw prompts, conversations, debug logs, reasoning text, and personal machine paths remain local. The figures can be rebuilt from the public CSV files. <a href="../data/README.md">Data dictionary and downloads</a></p>
 <p>The <code>qwenctl</code> change contains the output limits and enqueue guard. <a href="https://github.com/Songhonglei/evan-file-syn/commit/07c4708bd54bf60cce21ed82ccca7d46dcce7fa4">qwenctl commit</a> · <a href="https://github.com/jundot/omlx/releases/tag/v0.8.5">oMLX 0.8.5</a></p>
 <nav class="article-footer" aria-label="Continue reading"><a href="../../../en/index.html">All reports</a><a href="https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report">Hugging Face</a><a href="https://github.com/Songhonglei/exp-eval-report/tree/main/reports/qwen4-q6-m5-pro">GitHub</a></nav></article></div></main><footer class="site-footer"><span>exp-eval-report</span><span>Conditions, evidence, and conclusions kept together</span><a href="#top">Back to top</a></footer></body></html>

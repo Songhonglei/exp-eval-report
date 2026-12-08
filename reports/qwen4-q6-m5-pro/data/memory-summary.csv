@@ -1,3 +1,3 @@
 profile,scope,sampled_peak_physical_gib,swap_start_mib,swap_peak_growth_mib
 qwen4_q6,text_and_coding,31.5349,3590.38,0.0
-abl_6,text_and_coding,28.0773,3638.38,0.0
+qwen3_8_27b_q6,text_and_coding,28.0773,3638.38,0.0

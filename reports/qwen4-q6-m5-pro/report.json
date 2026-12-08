@@ -8,14 +8,15 @@
     "en": "Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro"
   },
   "description": {
-    "zh": "同机比较文本生成、内存和 Python 编码，验证 Qwen3.8-27B-Q6 低推理档以及 Qwen4 的 16,384 token 总上下文。",
-    "en": "A same-Mac comparison of text, memory and Python coding, with an Qwen3.8-27B-Q6 low-effort retest and Qwen4’s exact 16,384-token context boundary."
+    "zh": "同机比较文本生成、内存、Python 编码和上下文边界，补充 vanch007 版本的拒答对照、采样复测和运行优化。",
+    "en": "A same-Mac comparison of text, memory, coding, and context limits, followed by refusal, sampling, and runtime checks for the vanch007 build."
   },
-  "topics": ["Apple Silicon", "oMLX", "MTPLX", "Python", "SSD N-gram"],
+  "topics": ["Apple Silicon", "oMLX", "MTPLX", "SSD N-gram", "Refusal"],
   "huggingface": "https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report",
   "source_repositories": [
     {"name": "Qwen4 Q6 checkpoint", "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp/tree/4d0d781bd280aa98bddad170406e1837d10f01ce"},
-    {"name": "Qwen3.8-27B-Q6 Abliterated checkpoint", "url": "https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit"},
+    {"name": "Qwen3.8-27B-Q6 Abliterated checkpoint", "url": "https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit/tree/d7aecc5c5e8c45ced06cf0d92523db417528596f"},
+    {"name": "vanch007 Qwen4 Q6 checkpoint", "url": "https://huggingface.co/vanch007/Qwen4-35B-A3B-Uncensored-oQ6e-mtp/tree/f2b85e8145d8797796708e5c67d4fcdf0559884c"},
     {"name": "oMLX 0.8.5", "url": "https://github.com/jundot/omlx/releases/tag/v0.8.5"},
     {"name": "qwenctl", "url": "https://github.com/Songhonglei/evan-file-syn/tree/07c4708bd54bf60cce21ed82ccca7d46dcce7fa4/local-model-syn"}
   ],
@@ -26,8 +27,8 @@
   "evidence": {
     "path": "data/README.md",
     "description": {
-      "zh": "六份 CSV 和六张双语图表，覆盖 33 条汇总与边界记录。",
-      "en": "Six CSV tables with 33 aggregate or operational rows, plus six chart images across two languages."
+      "zh": "八份 CSV 共 56 条汇总与边界记录，五张图表各有中英文版。",
+      "en": "Eight CSV tables with 56 aggregate or operational rows and five charts in each language."
     }
   }
 }

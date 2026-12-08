@@ -1,10 +1,10 @@
 profile,task,output_budget,requests,visible_responses,median_first_visible_s,median_total_s,full_passes,case_passes,total_cases,median_output_tokens,median_reasoning_tokens,length_stops
-abl_6_low,merge_intervals,1024,3,3,6.008,9.8053,3,15,15,266,135,0
-abl_6_low,rolling_peak,1024,3,3,9.0054,10.2818,3,18,18,283,226,0
-abl_6_low,merge_intervals,2048,3,3,6.2131,10.2406,3,15,15,266,135,0
-abl_6_high,merge_intervals,1024,3,0,,54.6906,0,0,15,1024,1024,3
-abl_6_high,rolling_peak,1024,3,0,,53.1355,0,0,18,1024,1024,3
-abl_6_high,merge_intervals,2048,3,0,,107.088,0,0,15,2048,2048,3
+qwen3_8_27b_q6_low,merge_intervals,1024,3,3,6.008,9.8053,3,15,15,266,135,0
+qwen3_8_27b_q6_low,rolling_peak,1024,3,3,9.0054,10.2818,3,18,18,283,226,0
+qwen3_8_27b_q6_low,merge_intervals,2048,3,3,6.2131,10.2406,3,15,15,266,135,0
+qwen3_8_27b_q6_high,merge_intervals,1024,3,0,,54.6906,0,0,15,1024,1024,3
+qwen3_8_27b_q6_high,rolling_peak,1024,3,0,,53.1355,0,0,18,1024,1024,3
+qwen3_8_27b_q6_high,merge_intervals,2048,3,0,,107.088,0,0,15,2048,2048,3
 qwen4_q6_high,merge_intervals,1024,3,3,10.36,12.1477,0,0,15,1024,852,3
 qwen4_q6_high,rolling_peak,1024,3,3,4.0091,7.4205,3,18,18,581,291,0
 qwen4_q6_high,merge_intervals,2048,3,3,10.1953,13.9518,3,15,15,1256,852,0

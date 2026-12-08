@@ -18,9 +18,9 @@ OrcaRouter 报告记录 114 个中文案例、160 次请求与评测协议缺陷
 
 Qwen-Image 报告记录 Q4/Q6 部署、MPS VAE 回环异常、992 方形编辑规避方案与 25 个后续生成任务。公开六份 API 工作流、九张关键原尺寸图像及任务摘要。
 
-Qwen4 Q6 报告记录同机文本生成与内存对照、Qwen3.8-27B-Q6 低推理编码复测和 16,384 token 总上下文验证。报告公开六份 CSV，共 33 条汇总与边界记录。 [双语落地页](https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/)
+Qwen4 Q6 报告记录同机文本、内存、编码和 16,384 token 总上下文实测，也收录 vanch007 版本的拒答对照、输出预算与采样复测、本地运行优化。公开八份 CSV，共 56 条汇总与边界记录。 [双语落地页](https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/)
 
-The OrcaRouter report covers 114 Chinese cases, 160 requests, and limitations of the evaluation protocol. Its English edition is a translation, not an English-language test. The Qwen-Image report covers deployment, VAE diagnostics, and Q4/Q6 observations. The Qwen4 report compares text generation, memory and coding on the same Mac and verifies the 16,384-token context boundary. Each report retains its evidence scope, missing measurements, and AI-assistance disclosures.
+The OrcaRouter report covers 114 Chinese cases, 160 requests, and limitations of the evaluation protocol. Its English edition is a translation, not an English-language test. The Qwen-Image report covers deployment, VAE diagnostics, and Q4/Q6 observations. The Qwen4 report combines a same-Mac performance baseline with a follow-up on refusal, output limits, sampling, and runtime tuning for the vanch007 build. Each report describes its evidence scope, missing measurements, and AI assistance.
 
 ## 多项目与多仓库来源 Multi-repo report collection
 
@@ -47,7 +47,7 @@ reports/
     ├── ARTICLE.zh-CN.md / ARTICLE.en.md
     ├── zh/ / en/
     ├── assets/figures/zh/ / en/
-    └── data/                     # Text, coding, memory and context results
+    └── data/                     # Performance, refusal, and sampling results
 assets/                           # Shared page design
 scripts/                          # Static build and checks
 templates/                        # New-report manifest template

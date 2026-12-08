@@ -1,8 +1,8 @@
 # Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro
 
-同机比较文本生成、内存和 Python 编码，验证 Qwen3.8-27B-Q6 低推理档以及 Qwen4 的 16,384 token 总上下文。
+同机比较文本生成、内存、Python 编码和上下文边界，补充 vanch007 版本的拒答对照、采样复测和运行优化。
 
-A same-Mac comparison of text, memory and Python coding, with an Qwen3.8-27B-Q6 low-effort retest and Qwen4’s exact 16,384-token context boundary.
+A same-Mac comparison of text, memory, coding, and context limits, followed by refusal, sampling, and runtime checks for the vanch007 build.
 
 | Language | GitHub Pages | Markdown |
 |---|---|---|
@@ -11,6 +11,6 @@ A same-Mac comparison of text, memory and Python coding, with an Qwen3.8-27B-Q6 
 
 [English material on Hugging Face](https://huggingface.co/datasets/EvanSong2008/qwen4-q6-m5-pro-engineering-report)
 
-Experiment date: 2026-12-07. Six CSV tables with 33 aggregate or operational rows, plus six chart images across two languages.
+Experiment date: 2026-12-07. Eight CSV tables with 56 aggregate or operational rows and five charts in each language.
 
 Metadata: [report.json](report.json). Reports retain their original measurement scope and limitations. Publication changes do not represent new model experiments.

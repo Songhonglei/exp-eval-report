@@ -1,0 +1,4 @@
+output_cap,sampling,requests,truncated,prior_truncated_resolved,previously_truncated,control_stop,controls,median_output_tokens,median_server_ttft_s,median_decode_tok_s,median_total_s,max_total_s,format_repeat_flags,text_repeat_flags
+512,greedy,28,20,0,20,8,8,512,0.245,71.745,7.1638,8.5307,1,0
+2048,greedy,28,0,20,20,8,8,549,0.255,70.680,7.7146,14.1536,2,0
+2048,official_non_thinking,28,0,20,20,8,8,429,0.260,69.405,6.6837,19.7663,2,0

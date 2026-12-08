@@ -2,6 +2,6 @@ profile,check,strict_pass
 qwen4_q6,chinese-json,1
 qwen4_q6,python-reasoning,1
 qwen4_q6,long-evidence,0
-abl_6,chinese-json,1
-abl_6,python-reasoning,1
-abl_6,long-evidence,1
+qwen3_8_27b_q6,chinese-json,1
+qwen3_8_27b_q6,python-reasoning,1
+qwen3_8_27b_q6,long-evidence,1

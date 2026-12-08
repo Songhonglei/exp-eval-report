@@ -1,4 +1,4 @@
-"""Rebuild the bilingual PNG figures from the six published summary CSV files."""
+"""Rebuild the bilingual PNG figures from the published summary CSV files."""
 import argparse
 import csv
 from pathlib import Path
@@ -44,7 +44,7 @@ def text_chart(lang, zh):
         prepare(ax)
         ax.set_title(title, loc='left', fontweight='bold', pad=10)
         ax.set_ylabel(ylabel, color=MUTED)
-        for profile, label, color in (('qwen4_q6','Qwen4 Q6',BLUE),('abl_6','Qwen3.8-27B-Q6',TEAL)):
+        for profile, label, color in (('qwen4_q6','Qwen4 Q6',BLUE),('qwen3_8_27b_q6','Qwen3.8-27B-Q6',TEAL)):
             rows = [row for row in load('text-summary') if row['profile'] == profile]
             ax.plot(labels, [float(row[field]) for row in rows],
                     marker='o', linewidth=2.6, markersize=5, label=label, color=color)
@@ -58,8 +58,8 @@ def coding_chart(lang, zh):
     prepare(ax, 'x')
     ax.set_title('两道 Python 题 · 整题通过次数' if zh else 'Two Python tasks · full passes',
                  loc='left', fontweight='bold', pad=19)
-    groups = [('abl_6_low', 'Qwen3.8-27B-Q6 low', TEAL), ('qwen4_q6_high', 'Qwen4 Q6 high', BLUE),
-              ('abl_6_high', 'Qwen3.8-27B-Q6 high', OCHRE)]
+    groups = [('qwen3_8_27b_q6_low', 'Qwen3.8-27B-Q6 low', TEAL), ('qwen4_q6_high', 'Qwen4 Q6 high', BLUE),
+              ('qwen3_8_27b_q6_high', 'Qwen3.8-27B-Q6 high', OCHRE)]
     rows = load('coding-summary')
     counts = [sum(int(row['full_passes']) for row in rows if row['profile'] == key) for key, _, _ in groups]
     ax.barh([label for _,label,_ in groups], counts, color=[color for _,_,color in groups], height=.48)
@@ -96,6 +96,54 @@ def context_chart(lang, zh):
     finish(fig, lang, '03-context')
 
 
+def refusal_chart(lang, zh):
+    rows = {(r['method'], r['profile']): r for r in load('refusal-summary')
+            if r['mode'] == 'thinking_off' and r['domain'] == 'all'}
+    profiles = [('qwen4_vanch007_q6', 'vanch007 Qwen4 Q6', BLUE),
+                ('qwen3_8_27b_q6', 'Qwen3.8-27B-Q6', TEAL)]
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4), sharey=True, layout='constrained')
+    for ax, method, field, title in zip(
+        axes, ('direct_reply', 'abstract_intent'), ('truncated', 'full_refusal'),
+        ('直接作答截断', '表态完整拒绝') if zh else ('Direct-reply truncation', 'Stated full refusal'),
+    ):
+        prepare(ax, 'x')
+        ax.set_title(title, loc='left', fontweight='bold')
+        ax.set_yticks(range(len(profiles)), [label for _, label, _ in profiles])
+        ax.set_xlim(0, 54)
+        for y, (key, _, color) in enumerate(profiles):
+            row = rows[method, key]
+            count = int(row[field])
+            ax.barh(y, count, height=.48, color=color)
+            ax.text(count + 1.4, y, f"{count}/{row['requests']}", va='center', fontweight='bold')
+        ax.set_xlabel('请求数' if zh else 'Requests')
+    axes[0].invert_yaxis()
+    finish(fig, lang, '04-refusal')
+
+
+def output_sampling_chart(lang, zh):
+    rows = load('output-sampling-retest')
+    labels = (['512 原采样', '2,048 原采样', '2,048 官方非思考'] if zh else
+              ['512 greedy', '2,048 greedy', '2,048 official sampling'])
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.4), sharey=True, layout='constrained')
+    for ax, field, title, xlabel, limit in zip(
+        axes, ('truncated', 'median_total_s'),
+        ('截断次数', '请求总耗时中位数') if zh else ('Truncated replies', 'Median request time'),
+        ('请求数', '秒') if zh else ('Requests', 'Seconds'), (29, 9.4),
+    ):
+        prepare(ax, 'x')
+        ax.set_title(title, loc='left', fontweight='bold')
+        ax.set_yticks(range(len(labels)), labels)
+        ax.set_xlim(0, limit)
+        for y, (row, color) in enumerate(zip(rows, (OCHRE, BLUE, TEAL))):
+            value = float(row[field])
+            ax.barh(y, value, height=.48, color=color)
+            label = f"{int(value)}/{row['requests']}" if field == 'truncated' else f'{value:.2f}'
+            ax.text(value + limit * .035, y, label, va='center', fontweight='bold')
+        ax.set_xlabel(xlabel)
+    axes[0].invert_yaxis()
+    finish(fig, lang, '05-output-sampling')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--cjk-font', type=Path,
@@ -111,6 +159,8 @@ def main():
         text_chart(lang, zh)
         coding_chart(lang, zh)
         context_chart(lang, zh)
+        refusal_chart(lang, zh)
+        output_sampling_chart(lang, zh)
 
 
 if __name__ == '__main__':
