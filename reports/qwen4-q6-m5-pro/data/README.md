@@ -11,7 +11,7 @@
 | [boundary-checks.csv](boundary-checks.csv) | 4 | Three rejected requests and one accepted context boundary |
 | [targeted-checks.csv](targeted-checks.csv) | 6 | Three strictly graded checks per model |
 
-The CSV files provide aggregate rows and selected operational measurements. They contain no raw prompt or response text. Profile labels identify the deployed configuration. `abl_6_low` and `abl_6_high` refer to the same abl-6 checkpoint and different request settings. `qwen4_q6_high` refers to the Qwen4 coding run.
+The CSV files provide aggregate rows and selected operational measurements. They contain no raw prompt or response text. Profile labels identify the deployed configuration. `abl_6_low` and `abl_6_high` refer to the same Qwen3.8-27B-Q6 checkpoint and different request settings. `qwen4_q6_high` refers to the Qwen4 coding run.
 
 - `median_ttft_s` is client time to the first streamed payload. `median_first_visible_s` is client time to the first visible answer payload and is blank when all responses lacked one.
 - `full_passes` counts responses passing all unit cases. `case_passes` counts individual passed checks across the repeat requests. `visible_responses` counts requests with a visible answer payload.

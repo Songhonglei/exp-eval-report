@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Qwen4 Q6 与 abl-6 本机实测 | exp-eval-report</title>
-  <meta name="description" content="48 GiB Mac M5 Pro 的 Qwen4 Q6 与 abl-6 文本、编码、内存和长上下文实测。">
+  <title>Qwen4 Q6 与 Qwen3.8-27B-Q6 本机实测 | exp-eval-report</title>
+  <meta name="description" content="48 GiB Mac M5 Pro 的 Qwen4 Q6 与 Qwen3.8-27B-Q6 文本、编码、内存和长上下文实测。">
   <link rel="canonical" href="https://songhonglei.github.io/exp-eval-report/reports/qwen4-q6-m5-pro/">
   <link rel="stylesheet" href="../../assets/site.css">
   <style>
@@ -26,9 +26,9 @@
     <section class="article-hero">
       <div>
         <p class="breadcrumbs"><span><time datetime="2026-12-07">2026-12-07</time>–<time datetime="2026-12-08">08</time></span><span>Apple M5 Pro · 48 GiB</span></p>
-        <h1>Qwen4 Q6 与 abl-6 本机实测</h1>
+        <h1>Qwen4 Q6 与 Qwen3.8-27B-Q6 本机实测</h1>
         <p class="summary">同一台 Mac 上的文本生成、进程内存、Python 编码和 16,384 token 总上下文实测。</p>
-        <p class="summary" lang="en">Local text, memory, coding and context-boundary measurements for Qwen4 Q6 and abl-6 on one Mac.</p>
+        <p class="summary" lang="en">Local text, memory, coding and context-boundary measurements for Qwen4 Q6 and Qwen3.8-27B-Q6 on one Mac.</p>
         <nav class="article-actions" aria-label="报告资源">
           <a href="zh/" hreflang="zh-CN">阅读中文报告</a>
           <a href="en/" hreflang="en" lang="en">Read the English report</a>
@@ -40,13 +40,13 @@
     <div class="portal entry-grid">
       <article>
         <h2>文本生成与长输入</h2>
-        <p>Qwen4 Q6 四档生成中位数为 67.1–72.5 token/s。约 12K 输入下，Qwen4 Q6 首字 6.13 秒，abl-6 首字 49.61 秒。</p>
+        <p>Qwen4 Q6 四档生成中位数为 67.1–72.5 token/s。约 12K 输入下，Qwen4 Q6 首字 6.13 秒，Qwen3.8-27B-Q6 首字 49.61 秒。</p>
         <figure><img src="assets/figures/zh/01-text.png" width="1479" height="652" alt="从约 1K 到 12K 的首字延迟与文本生成速度对照"></figure>
       </article>
       <article>
         <h2>推理强度与代码交付</h2>
-        <p>两道 Python 小题的九次生成中，abl-6 low 通过 9 次，Qwen4 Q6 high 通过 6 次，abl-6 high 通过 0 次。</p>
-        <figure><img src="assets/figures/zh/02-coding.png" width="1334" height="638" alt="abl-6 low、Qwen4 Q6 high 和 abl-6 high 的整题通过次数"></figure>
+        <p>两道 Python 小题的九次生成中，Qwen3.8-27B-Q6 low 通过 9 次，Qwen4 Q6 high 通过 6 次，Qwen3.8-27B-Q6 high 通过 0 次。</p>
+        <figure><img src="assets/figures/zh/02-coding.png" width="1334" height="638" alt="Qwen3.8-27B-Q6 low、Qwen4 Q6 high 和 Qwen3.8-27B-Q6 high 的整题通过次数"></figure>
       </article>
     </div>
   </main>

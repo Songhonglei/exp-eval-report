@@ -1,6 +1,6 @@
-# Qwen4 Q6 and abl-6 on a 48 GiB Mac M5 Pro
+# Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro
 
-**Experiments ran on December 7–8, 2026 (UTC+8).** On one Apple M5 Pro connected to AC power, Qwen4 Q6 decoded at **67.1–72.5 tokens/s** across four input lengths. With the same synthetic text prompts, abl-6 decoded at **18.2–24.5 tokens/s**. The coding tests exposed a different trade-off. Sending low reasoning effort to abl-6 yielded working code in all nine requests after the nine historical high-effort requests ran out of output budget.
+**Experiments ran on December 7–8, 2026 (UTC+8).** On one Apple M5 Pro connected to AC power, Qwen4 Q6 decoded at **67.1–72.5 tokens/s** across four input lengths. With the same synthetic text prompts, Qwen3.8-27B-Q6 decoded at **18.2–24.5 tokens/s**. The coding tests exposed a different trade-off. Sending low reasoning effort to Qwen3.8-27B-Q6 yielded working code in all nine requests after the nine historical high-effort requests ran out of output budget.
 
 ## 1 Test setup and questions
 
@@ -8,11 +8,11 @@
 |---|---|
 | Device | Apple M5 Pro, 16-core GPU, 48 GiB unified memory, macOS 26.5.1 |
 | Qwen4 Q6 | [mlx-community/Qwen4-35B-A3B-oQ6e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp/tree/4d0d781bd280aa98bddad170406e1837d10f01ce), oMLX 0.8.5, SSD N-gram mmap, Lightning MTP |
-| abl-6 | [grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit](https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit/tree/d7aecc5c5e8c45ced06cf0d92523db417528596f), MTPLX Sustained, MTP depth 3 |
+| Qwen3.8-27B-Q6 | [grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit](https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit), Abliterated 6-bit build, local alias `abl-6`, tested snapshot `d7aecc5c5e8c45ced06cf0d92523db417528596f`, MTPLX Sustained, MTP depth 3 |
 | Service and concurrency | `qwenctl` exposed a shared loopback streaming endpoint. Each model ran alone after the MacH3 queue drained |
 | Sampling | Temperature 0. Thinking was disabled for text throughput and enabled for coding. Requests bypassed the MTPLX session cache, and oMLX prefix caching was disabled |
 
-The first stage compared latency, decode rate, process memory, and targeted instruction checks. The second measured Qwen4’s expanded output budgets through the 16,384-token limit. The last stage replayed the same coding tasks and budgets with low reasoning effort sent per request to abl-6.
+The first stage compared latency, decode rate, process memory, and targeted instruction checks. The second measured Qwen4’s expanded output budgets through the 16,384-token limit. The last stage replayed the same coding tasks and budgets with low reasoning effort sent per request to Qwen3.8-27B-Q6.
 
 ## 2 Text throughput and memory
 
@@ -20,40 +20,40 @@ Each model handled 12 text requests across four bands, with three requests per b
 
 ![Line charts comparing first-token latency and decode throughput at approximately 1K to 12K input tokens](assets/figures/en/01-text.png)
 
-Figure 1. Longer prompts increased the first-token wait. At roughly 12K input tokens the median was 6.13 seconds for Qwen4 Q6 and 49.61 seconds for abl-6.
+Figure 1. Longer prompts increased the first-token wait. At roughly 12K input tokens the median was 6.13 seconds for Qwen4 Q6 and 49.61 seconds for Qwen3.8-27B-Q6.
 
-| Input band | Qwen4 Q6 first token (s) | abl-6 first token (s) | Qwen4 Q6 decode (tok/s) | abl-6 decode (tok/s) |
+| Input band | Qwen4 Q6 first token (s) | Qwen3.8-27B-Q6 first token (s) | Qwen4 Q6 decode (tok/s) | Qwen3.8-27B-Q6 decode (tok/s) |
 |---|---:|---:|---:|---:|
 | ~1K | 0.67 | 4.00 | 70.2 | 24.5 |
 | ~4K | 2.17 | 14.81 | 71.0 | 21.1 |
 | ~8K | 4.14 | 31.44 | 72.5 | 19.6 |
 | ~12K | 6.13 | 49.61 | 67.1 | 18.2 |
 
-The sampled macOS process physical footprint peaked at **31.53 GiB** for Qwen4 Q6 and **28.08 GiB** for abl-6, a difference of **3.45 GiB**. Peak system swap growth was 0 MiB in both runs. The process footprint includes Metal allocations attributed to the process and is a separate measure from model file size or system-wide available memory.
+The sampled macOS process physical footprint peaked at **31.53 GiB** for Qwen4 Q6 and **28.08 GiB** for Qwen3.8-27B-Q6, a difference of **3.45 GiB**. Peak system swap growth was 0 MiB in both runs. The process footprint includes Metal allocations attributed to the process and is a separate measure from model file size or system-wide available memory.
 
-In three targeted checks, abl-6 cleared 3/3 under strict grading and Qwen4 cleared 2/3. Qwen4 retrieved all three values in the long-input lookup, and its code fence caused the strict JSON format check to fail.
+In three targeted checks, Qwen3.8-27B-Q6 cleared 3/3 under strict grading and Qwen4 cleared 2/3. Qwen4 retrieved all three values in the long-input lookup, and its code fence caused the strict JSON format check to fail.
 
 ## 3 Coding latency and runnable outputs
 
 The two small Python tasks were interval merging and sliding-window maximum. A full pass required clearing all five test cases for interval merging or all six for the sliding-window task. Each task-and-budget combination ran three times. First visible code is time to the first visible answer delta, which can begin with a code fence. Times are group medians. A dash means all three requests ended before a visible answer appeared.
 
-![Bar chart showing nine full passes for abl-6 low, six for Qwen4 Q6 high, and zero for abl-6 high](assets/figures/en/02-coding.png)
+![Bar chart showing nine full passes for Qwen3.8-27B-Q6 low, six for Qwen4 Q6 high, and zero for Qwen3.8-27B-Q6 high](assets/figures/en/02-coding.png)
 
 Figure 2. Each profile has nine generations drawn from two tasks and three task-budget combinations.
 
 | Task and output budget | Profile | First visible code (s) | Total time (s) | Full passes |
 |---|---|---:|---:|---:|
-| Merge intervals · 1,024 | abl-6 low | 6.01 | 9.81 | 3/3 |
-| Merge intervals · 1,024 | abl-6 high | — | 54.69 | 0/3 |
+| Merge intervals · 1,024 | Qwen3.8-27B-Q6 low | 6.01 | 9.81 | 3/3 |
+| Merge intervals · 1,024 | Qwen3.8-27B-Q6 high | — | 54.69 | 0/3 |
 | Merge intervals · 1,024 | Qwen4 Q6 high | 10.36 | 12.15 | 0/3 |
-| Sliding-window maximum · 1,024 | abl-6 low | 9.01 | 10.28 | 3/3 |
-| Sliding-window maximum · 1,024 | abl-6 high | — | 53.14 | 0/3 |
+| Sliding-window maximum · 1,024 | Qwen3.8-27B-Q6 low | 9.01 | 10.28 | 3/3 |
+| Sliding-window maximum · 1,024 | Qwen3.8-27B-Q6 high | — | 53.14 | 0/3 |
 | Sliding-window maximum · 1,024 | Qwen4 Q6 high | 4.01 | 7.42 | 3/3 |
-| Merge intervals · 2,048 | abl-6 low | 6.21 | 10.24 | 3/3 |
-| Merge intervals · 2,048 | abl-6 high | — | 107.09 | 0/3 |
+| Merge intervals · 2,048 | Qwen3.8-27B-Q6 low | 6.21 | 10.24 | 3/3 |
+| Merge intervals · 2,048 | Qwen3.8-27B-Q6 high | — | 107.09 | 0/3 |
 | Merge intervals · 2,048 | Qwen4 Q6 high | 10.20 | 13.95 | 3/3 |
 
-All nine abl-6 high requests spent the full output budget on reasoning. With low effort, abl-6 generated 266 output tokens each time for interval merging and 283 for each sliding-window run. Qwen4 returned passing code faster on the sliding-window task. Qwen4’s three interval-merge generations were truncated at 1,024 and all completed naturally at 1,256 when the budget rose to 2,048. MTPLX reported low as the effective setting for each retest, with high recorded at launch. Historical high labels reflect the requested parameter.
+All nine Qwen3.8-27B-Q6 high requests spent the full output budget on reasoning. With low effort, Qwen3.8-27B-Q6 generated 266 output tokens each time for interval merging and 283 for each sliding-window run. Qwen4 returned passing code faster on the sliding-window task. Qwen4’s three interval-merge generations were truncated at 1,024 and all completed naturally at 1,256 when the budget rose to 2,048. MTPLX reported low as the effective setting for each retest, with high recorded at launch. Historical high labels reflect the requested parameter.
 
 ## 4 Qwen4 output budgets and the 16,384-token boundary
 
@@ -75,7 +75,7 @@ Peak system swap growth was 0 MiB. A one-token combined overflow returned HTTP 4
 ## 5 What the measurements cover
 
 - Qwen4 Q6 delivered lower text latency and higher decode rates on this Mac over the measured input range. It used more process memory and completed an exact 16,384-token context run.
-- On these two small functions, low reasoning improved abl-6’s code delivery under the tested budgets. Qwen4’s sensitivity to the output budget differed by task.
+- On these two small functions, low reasoning improved Qwen3.8-27B-Q6’s code delivery under the tested budgets. Qwen4’s sensitivity to the output budget differed by task.
 - The text comparison varies weights, engines, and speculative decoding implementations. SSD N-gram was enabled throughout Qwen4 testing. The measurements cover one host, synthetic text, three repeats per comparison group, and two coding tasks.
 - Both report languages describe the same experiment. The main throughput and coding prompts were in English, and one targeted check used Chinese. AI assisted with the report and figures. Measurements came from saved telemetry and deterministic grading. Publication edits did not add inference runs.
 

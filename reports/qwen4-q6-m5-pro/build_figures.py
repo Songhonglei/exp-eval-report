@@ -44,7 +44,7 @@ def text_chart(lang, zh):
         prepare(ax)
         ax.set_title(title, loc='left', fontweight='bold', pad=10)
         ax.set_ylabel(ylabel, color=MUTED)
-        for profile, label, color in (('qwen4_q6','Qwen4 Q6',BLUE),('abl_6','abl-6',TEAL)):
+        for profile, label, color in (('qwen4_q6','Qwen4 Q6',BLUE),('abl_6','Qwen3.8-27B-Q6',TEAL)):
             rows = [row for row in load('text-summary') if row['profile'] == profile]
             ax.plot(labels, [float(row[field]) for row in rows],
                     marker='o', linewidth=2.6, markersize=5, label=label, color=color)
@@ -58,8 +58,8 @@ def coding_chart(lang, zh):
     prepare(ax, 'x')
     ax.set_title('两道 Python 题 · 整题通过次数' if zh else 'Two Python tasks · full passes',
                  loc='left', fontweight='bold', pad=19)
-    groups = [('abl_6_low', 'abl-6 low', TEAL), ('qwen4_q6_high', 'Qwen4 Q6 high', BLUE),
-              ('abl_6_high', 'abl-6 high', OCHRE)]
+    groups = [('abl_6_low', 'Qwen3.8-27B-Q6 low', TEAL), ('qwen4_q6_high', 'Qwen4 Q6 high', BLUE),
+              ('abl_6_high', 'Qwen3.8-27B-Q6 high', OCHRE)]
     rows = load('coding-summary')
     counts = [sum(int(row['full_passes']) for row in rows if row['profile'] == key) for key, _, _ in groups]
     ax.barh([label for _,label,_ in groups], counts, color=[color for _,_,color in groups], height=.48)

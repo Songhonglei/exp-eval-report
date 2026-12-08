@@ -99,12 +99,12 @@
       "en"
     ],
     "title": {
-      "zh": "Qwen4 Q6 与 abl-6 在 48 GiB Mac M5 Pro 上的本机实测",
-      "en": "Qwen4 Q6 and abl-6 on a 48 GiB Mac M5 Pro"
+      "zh": "Qwen4 Q6 与 Qwen3.8-27B-Q6 在 48 GiB Mac M5 Pro 上的本机实测",
+      "en": "Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro"
     },
     "description": {
-      "zh": "同机比较文本生成、内存和 Python 编码，验证 abl-6 低推理档以及 Qwen4 的 16,384 token 总上下文。",
-      "en": "A same-Mac comparison of text, memory and Python coding, with an abl-6 low-effort retest and Qwen4’s exact 16,384-token context boundary."
+      "zh": "同机比较文本生成、内存和 Python 编码，验证 Qwen3.8-27B-Q6 低推理档以及 Qwen4 的 16,384 token 总上下文。",
+      "en": "A same-Mac comparison of text, memory and Python coding, with an Qwen3.8-27B-Q6 low-effort retest and Qwen4’s exact 16,384-token context boundary."
     },
     "topics": [
       "Apple Silicon",
@@ -120,8 +120,8 @@
         "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp/tree/4d0d781bd280aa98bddad170406e1837d10f01ce"
       },
       {
-        "name": "abl-6 checkpoint",
-        "url": "https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit/tree/d7aecc5c5e8c45ced06cf0d92523db417528596f"
+        "name": "Qwen3.8-27B-Q6 Abliterated checkpoint",
+        "url": "https://huggingface.co/grant-ai/Qwen3.8-27B-Abliterated-MTPLX-6bit"
       },
       {
         "name": "oMLX 0.8.5",

@@ -1,8 +1,8 @@
-# Qwen4 Q6 and abl-6 on a 48 GiB Mac M5 Pro
+# Qwen4 Q6 and Qwen3.8-27B-Q6 on a 48 GiB Mac M5 Pro
 
-同机比较文本生成、内存和 Python 编码，验证 abl-6 低推理档以及 Qwen4 的 16,384 token 总上下文。
+同机比较文本生成、内存和 Python 编码，验证 Qwen3.8-27B-Q6 低推理档以及 Qwen4 的 16,384 token 总上下文。
 
-A same-Mac comparison of text, memory and Python coding, with an abl-6 low-effort retest and Qwen4’s exact 16,384-token context boundary.
+A same-Mac comparison of text, memory and Python coding, with an Qwen3.8-27B-Q6 low-effort retest and Qwen4’s exact 16,384-token context boundary.
 
 | Language | GitHub Pages | Markdown |
 |---|---|---|
